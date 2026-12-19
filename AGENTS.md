@@ -8,6 +8,6 @@
 - 悬浮窗硬约束：`TYPE_APPLICATION_OVERLAY` + `FLAG_NOT_FOCUSABLE`（不抢焦点、不弹键盘）；窗口只占屏幕上部、底部给原生相机录制按钮留空间；服务必须是 `specialUse` 前台服务并带常驻通知。
 - 参数唯一真源是 `SharedPreferences`（`Prefs.java`）：Activity 与 `PrompterService` 都通过监听实时双向同步，不得各存一份。滚动由 `Choreographer` 按帧驱动，速度单位 dp/秒，字号 sp，背景不透明度与窗高为百分比。
 - 最低支持 Android 8.0（API 26），targetSdk 34。改动涉及权限、前台服务类型或窗口标志时，同步核对 `AndroidManifest.xml` 与 `PrompterService.startInForeground()`。
-- 发布与应用内升级：公开仓库 `readercyl/FloatPrompt`；升版本必须同时递增 `versionCode` 与 `versionName` 并先用同名 `VERSION_NAME`/`VERSION_CODE` 构建；发版打 `vX.Y.Z` 标签、同名 Release 上传 `FloatPrompt-X.Y.Z.apk`（应用取第一个 `.apk` 资产），签名密钥不得更换，否则 `UpdateChecker` 的签名校验会拒绝安装。改更新源、资产命名或校验规则属于公共契约，需青城确认。
+- 发布与应用内升级：公开仓库 `readercyl/FloatPrompt`；升版本必须同时递增 `versionCode` 与 `versionName` 并先用同名 `VERSION_NAME`/`VERSION_CODE` 构建；发版打 `vX.Y.Z` 标签、同名 Release 上传 `FloatPrompt-X.Y.Z.apk`（应用取第一个 `.apk` 资产），签名密钥不得更换，否则 `UpdateChecker` 的签名校验会拒绝安装。改更新源、资产命名或校验规则属于公共契约，需青城确认。发版后**不再用飞书发送安装包**（2026-12-19 起）：青城手机已能应用内升级，发布 Release 即完成交付；只有青城明确要求时才发飞书/其他渠道。
 - 涉及 `miniprogram`/桌面平台规范不适用；真机行为（悬浮窗在相机上方、旋转、录制）只能在安卓设备或模拟器上验证，未验证的改动不得写成“已验证”。
 - 小修小改按根宪法自行合并；涉及权限模型、窗口行为、数据结构或正式发布需青城确认。
