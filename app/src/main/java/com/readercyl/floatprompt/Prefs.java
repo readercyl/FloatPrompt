@@ -13,6 +13,7 @@ public final class Prefs {
     public static final String KEY_FONT = "font_sp";
     public static final String KEY_ALPHA = "alpha_pct";
     public static final String KEY_HEIGHT = "height_pct";
+    public static final String KEY_AUTO_LINK = "auto_link";
 
     public static final int SPEED_MIN = 20, SPEED_MAX = 240, SPEED_STEP = 10, SPEED_DEFAULT = 60;
     public static final int FONT_MIN = 14, FONT_MAX = 44, FONT_STEP = 2, FONT_DEFAULT = 24;
@@ -67,5 +68,13 @@ public final class Prefs {
 
     public static void setHeight(Context c, int v) {
         raw(c).edit().putInt(KEY_HEIGHT, clamp(v, HEIGHT_MIN, HEIGHT_MAX)).apply();
+    }
+
+    public static boolean getAutoLink(Context c) {
+        return raw(c).getBoolean(KEY_AUTO_LINK, true);
+    }
+
+    public static void setAutoLink(Context c, boolean v) {
+        raw(c).edit().putBoolean(KEY_AUTO_LINK, v).apply();
     }
 }

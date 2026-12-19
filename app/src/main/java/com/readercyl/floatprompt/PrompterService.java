@@ -14,19 +14,30 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.hardware.camera2.CameraManager;
+import android.media.AudioManager;
+import android.media.AudioRecordingConfiguration;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Choreographer;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** 置顶悬浮提词窗：TYPE_APPLICATION_OVERLAY 覆盖在系统相机上方，独立于被摄内容。 */
 public class PrompterService extends Service {
@@ -36,6 +47,9 @@ public class PrompterService extends Service {
 
     private static final String CHANNEL_ID = "prompter";
     private static final int NOTIF_ID = 1001;
+    private static final String TAG = "FloatPrompt";
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private WindowManager wm;
     private View overlay;
@@ -57,6 +71,13 @@ public class PrompterService extends Service {
     private float scrollPos;
     private long lastFrameNanos;
 
+    // 录制联动：宿主相机占用 + 系统麦克风录制中 → 自动从头滚动/暂停
+    private CameraManager cameraManager;
+    private AudioManager audioManager;
+    private boolean cameraRegistered, audioRegistered;
+    private final Set<String> unavailableCameras = new HashSet<>();
+    private boolean cameraInUse, micActive, autoLink, wasRecording;
+
     private final Choreographer.FrameCallback frameCallback = new Choreographer.FrameCallback() {
         @Override
         public void doFrame(long frameTimeNanos) {
@@ -74,6 +95,36 @@ public class PrompterService extends Service {
                 return;
             }
             Choreographer.getInstance().postFrameCallback(this);
+        }
+    };
+
+    private final CameraManager.AvailabilityCallback cameraCallback = new CameraManager.AvailabilityCallback() {
+        @Override
+        public void onCameraAvailable(String cameraId) {
+            unavailableCameras.remove(cameraId);
+            boolean inUse = !unavailableCameras.isEmpty();
+            if (inUse != cameraInUse) {
+                cameraInUse = inUse;
+                Log.d(TAG, "camera in use=" + inUse + " (" + cameraId + ")");
+                updateLinkState();
+            }
+        }
+
+        @Override
+        public void onCameraUnavailable(String cameraId) {
+            unavailableCameras.add(cameraId);
+            if (!cameraInUse) {
+                cameraInUse = true;
+                Log.d(TAG, "camera in use=true (" + cameraId + ")");
+                updateLinkState();
+            }
+        }
+    };
+
+    private final AudioManager.AudioRecordingCallback audioCallback = new AudioManager.AudioRecordingCallback() {
+        @Override
+        public void onRecordingConfigChanged(List<AudioRecordingConfiguration> configs) {
+            setMicActive(configs != null && !configs.isEmpty(), "callback");
         }
     };
 
@@ -112,6 +163,12 @@ public class PrompterService extends Service {
                         if (!s.equals(tvScript.getText().toString())) {
                             tvScript.setText(s);
                             resetScroll();
+                        }
+                    } else if (Prefs.KEY_AUTO_LINK.equals(key)) {
+                        boolean v = Prefs.getAutoLink(PrompterService.this);
+                        if (v != autoLink) {
+                            autoLink = v;
+                            wasRecording = autoLink && cameraInUse && micActive;
                         }
                     }
                 }
@@ -171,6 +228,7 @@ public class PrompterService extends Service {
         fontSp = Prefs.getFont(this);
         alphaPct = Prefs.getAlpha(this);
         heightPct = Prefs.getHeight(this);
+        autoLink = Prefs.getAutoLink(this);
 
         overlay = LayoutInflater.from(this).inflate(R.layout.overlay_prompter, null);
         scrollView = overlay.findViewById(R.id.scrollView);
@@ -194,7 +252,43 @@ public class PrompterService extends Service {
         overlay.findViewById(R.id.btnSpeedUp).setOnClickListener(v -> changeSpeed(Prefs.SPEED_STEP));
         overlay.findViewById(R.id.btnClose).setOnClickListener(v -> stopPrompter());
         btnPlay.setOnClickListener(v -> togglePlay());
-        tvScript.setOnClickListener(v -> togglePlay());
+
+        // 台词区域：上下拖动手动翻看（拖动时暂停自动滚动），轻点播放/暂停
+        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        scrollView.setOnTouchListener(new View.OnTouchListener() {
+            private float downY, lastY;
+            private boolean dragging;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downY = lastY = e.getY();
+                        dragging = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE: {
+                        float y = e.getY();
+                        if (!dragging && Math.abs(y - downY) > touchSlop) dragging = true;
+                        if (dragging) {
+                            if (playing) pauseScrolling();
+                            int dy = Math.round(lastY - y);
+                            if (dy != 0) {
+                                scrollView.scrollBy(0, dy);
+                                scrollPos = scrollView.getScrollY();
+                            }
+                            lastY = y;
+                        }
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP:
+                        if (!dragging) togglePlay();
+                        return true;
+                    default:
+                        return true;
+                }
+            }
+        });
+
         tvHandle.setOnTouchListener(new View.OnTouchListener() {
             private float downRawY;
             private int downY;
@@ -243,9 +337,91 @@ public class PrompterService extends Service {
         IS_RUNNING = true;
         yFraction = screenH > 0 ? lp.y / (float) screenH : yFraction;
         prefs.registerOnSharedPreferenceChangeListener(prefListener);
+        unavailableCameras.clear();
+        cameraInUse = false;
+        micActive = false;
+        wasRecording = false;
+        registerLinkWatchers();
         updateHandle();
         updatePlayIcon();
     }
+
+    // ---------- 录制联动 ----------
+
+    private void registerLinkWatchers() {
+        try {
+            cameraManager = (CameraManager) getSystemService(CAMERA_SERVICE);
+            if (cameraManager != null) {
+                cameraManager.registerAvailabilityCallback(cameraCallback, mainHandler);
+                cameraRegistered = true;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "camera linkage unavailable", t);
+        }
+        try {
+            audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (audioManager != null) {
+                audioManager.registerAudioRecordingCallback(audioCallback, mainHandler);
+                audioRegistered = true;
+                refreshMicState();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "audio linkage unavailable", t);
+        }
+    }
+
+    private void unregisterLinkWatchers() {
+        if (cameraRegistered && cameraManager != null) {
+            try {
+                cameraManager.unregisterAvailabilityCallback(cameraCallback);
+            } catch (Throwable ignored) {}
+        }
+        if (audioRegistered && audioManager != null) {
+            try {
+                audioManager.unregisterAudioRecordingCallback(audioCallback);
+            } catch (Throwable ignored) {}
+        }
+        cameraRegistered = false;
+        audioRegistered = false;
+        unavailableCameras.clear();
+        cameraInUse = false;
+        micActive = false;
+        wasRecording = false;
+    }
+
+    private void refreshMicState() {
+        try {
+            List<AudioRecordingConfiguration> cfgs = audioManager.getActiveRecordingConfigurations();
+            setMicActive(cfgs != null && !cfgs.isEmpty(), "query");
+        } catch (Throwable t) {
+            Log.w(TAG, "query mic state failed", t);
+        }
+    }
+
+    private void setMicActive(boolean active, String why) {
+        if (active == micActive) return;
+        micActive = active;
+        Log.d(TAG, "mic active=" + active + " (" + why + ")");
+        updateLinkState();
+    }
+
+    /** 录制中（相机被占用且麦克风正在采集）→ 从头自动滚动；录制结束 → 暂停。 */
+    private void updateLinkState() {
+        if (overlay == null || !autoLink) return;
+        boolean recording = cameraInUse && micActive;
+        if (recording == wasRecording) return;
+        wasRecording = recording;
+        if (recording) {
+            Log.d(TAG, "link: start scrolling on record");
+            resetScroll();
+            startScrolling();
+        } else {
+            Log.d(TAG, "link: pause on record stop");
+            pauseScrolling();
+        }
+    }
+
+    // ---------- 窗口与滚动 ----------
 
     private void applyBackground() {
         if (bgDrawable != null) {
@@ -382,6 +558,7 @@ public class PrompterService extends Service {
 
     private void teardown() {
         pauseScrolling();
+        unregisterLinkWatchers();
         if (prefs != null) {
             try {
                 prefs.unregisterOnSharedPreferenceChangeListener(prefListener);

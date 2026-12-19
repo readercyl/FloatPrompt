@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -31,6 +32,7 @@ public class MainActivity extends Activity {
     private TextView tvClear;
     private TextView tvVersion;
     private TextView tvCheckUpdate;
+    private CheckBox cbAutoLink;
 
     private boolean suppress;
     private boolean pendingStart;
@@ -60,6 +62,7 @@ public class MainActivity extends Activity {
         tvClear = findViewById(R.id.tvClear);
         tvVersion = findViewById(R.id.tvVersion);
         tvCheckUpdate = findViewById(R.id.tvCheckUpdate);
+        cbAutoLink = findViewById(R.id.cbAutoLink);
 
         sbSpeed.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -98,8 +101,11 @@ public class MainActivity extends Activity {
         tvClear.setOnClickListener(v -> confirmClear());
         btnToggle.setOnClickListener(v -> onToggle());
 
-        tvVersion.setText("当前版本 " + UpdateChecker.currentVersionName(this));
+        tvVersion.setText("v" + UpdateChecker.currentVersionName(this));
         tvCheckUpdate.setOnClickListener(v -> checkForUpdate(true));
+        cbAutoLink.setOnCheckedChangeListener((b, checked) -> {
+            if (!suppress) Prefs.setAutoLink(this, checked);
+        });
 
         loadFromPrefs();
         handler.postDelayed(() -> checkForUpdate(false), 800);
@@ -121,6 +127,7 @@ public class MainActivity extends Activity {
         sbFont.setProgress((Prefs.getFont(this) - Prefs.FONT_MIN) / Prefs.FONT_STEP);
         sbAlpha.setProgress((Prefs.getAlpha(this) - Prefs.ALPHA_MIN) / Prefs.ALPHA_STEP);
         sbHeight.setProgress((Prefs.getHeight(this) - Prefs.HEIGHT_MIN) / Prefs.HEIGHT_STEP);
+        cbAutoLink.setChecked(Prefs.getAutoLink(this));
         refreshLabels();
         suppress = false;
     }

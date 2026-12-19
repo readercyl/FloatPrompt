@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:orientation="vertical"
+    android:paddingLeft="20dp"
+    android:paddingTop="14dp"
+    android:paddingRight="20dp"
+    android:paddingBottom="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingTop="22dp"
-        android:paddingRight="20dp"
-        android:paddingBottom="28dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             android:layout_width="wrap_content"
@@ -21,259 +21,231 @@
             android:fontFamily="sans-serif-medium"
             android:text="@string/app_name"
             android:textColor="@color/text"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvVersion"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="录视频时把台词置顶在原生相机上"
+            android:layout_marginLeft="8dp"
+            android:textSize="12sp"
+            android:textColor="@color/hint" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvClear"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingLeft="10dp"
+            android:paddingTop="8dp"
+            android:paddingRight="6dp"
+            android:paddingBottom="8dp"
+            android:text="清空"
             android:textColor="@color/sub"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvCheckUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingLeft="6dp"
+            android:paddingTop="8dp"
+            android:paddingRight="2dp"
+            android:paddingBottom="8dp"
+            android:text="检查更新"
+            android:textColor="@color/accent"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/etScript"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_input"
+        android:gravity="top|start"
+        android:hint="输入或粘贴台词"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine"
+        android:lineSpacingMultiplier="1.25"
+        android:minHeight="120dp"
+        android:padding="14dp"
+        android:scrollbars="vertical"
+        android:textColor="@color/text"
+        android:textColorHint="@color/hint"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:paddingLeft="14dp"
+        android:paddingTop="2dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="2dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_height="42dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="60dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="台词稿"
+                android:text="速度"
                 android:textColor="@color/text"
-                android:textSize="15sp" />
-
-            <TextView
-                android:id="@+id/tvClear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingLeft="10dp"
-                android:paddingTop="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="4dp"
-                android:text="清空"
-                android:textColor="@color/accent"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <EditText
-            android:id="@+id/etScript"
-            android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_input"
-            android:gravity="top|start"
-            android:hint="在这里输入或粘贴口播稿…"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textCapSentences"
-            android:lineSpacingMultiplier="1.2"
-            android:padding="14dp"
-            android:scrollbars="vertical"
-            android:textColor="@color/text"
-            android:textColorHint="@color/hint"
-            android:textSize="16sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:paddingLeft="16dp"
-            android:paddingTop="6dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="14dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="滚动速度"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvSpeed"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="60"
-                    android:textColor="@color/accent"
-                    android:textSize="15sp" />
-            </LinearLayout>
+                android:textSize="14sp" />
 
             <SeekBar
                 android:id="@+id/sbSpeed"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_weight="1"
                 android:max="22"
                 android:progress="4" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tvSpeed"
+                android:layout_width="44dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="字号"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvFont"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="24"
-                    android:textColor="@color/accent"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <SeekBar
-                android:id="@+id/sbFont"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:max="15"
-                android:progress="5" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="背景不透明度"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvAlpha"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="55%"
-                    android:textColor="@color/accent"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <SeekBar
-                android:id="@+id/sbAlpha"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:max="18"
-                android:progress="11" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="悬浮窗高度"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvHeight"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="40%"
-                    android:textColor="@color/accent"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <SeekBar
-                android:id="@+id/sbHeight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:max="9"
-                android:progress="3" />
+                android:fontFamily="sans-serif-medium"
+                android:gravity="end"
+                android:text="60"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_height="42dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvVersion"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:text="字号"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/sbFont"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="当前版本"
-                android:textColor="@color/sub"
-                android:textSize="13sp" />
+                android:max="15"
+                android:progress="5" />
 
             <TextView
-                android:id="@+id/tvCheckUpdate"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvFont"
+                android:layout_width="44dp"
                 android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingLeft="10dp"
-                android:paddingTop="8dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="8dp"
-                android:text="检查更新"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="end"
+                android:text="24"
                 android:textColor="@color/accent"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/btnToggle"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_primary_btn"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:text="@string/btn_start"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            android:layout_height="42dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
+            <TextView
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:text="不透明"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/sbAlpha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="18"
+                android:progress="11" />
+
+            <TextView
+                android:id="@+id/tvAlpha"
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="end"
+                android:text="55%"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:text="高度"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/sbHeight"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="9"
+                android:progress="3" />
+
+            <TextView
+                android:id="@+id/tvHeight"
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="end"
+                android:text="40%"
+                android:textColor="@color/accent"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbAutoLink"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:lineSpacingMultiplier="1.35"
-            android:text="用法：输入台词 → 点「开始悬浮提词」→ 打开系统相机录视频。&#10;悬浮窗里：拖左侧 ≡ 移动位置，点文字暂停/继续，▶ 开始滚动，✕ 关闭；A− A+ 调字号，速− 速+ 调速度。"
+            android:layout_marginTop="2dp"
+            android:minHeight="38dp"
+            android:text="录制时自动滚动"
             android:textColor="@color/sub"
             android:textSize="13sp" />
     </LinearLayout>
-</ScrollView>
+
+    <TextView
+        android:id="@+id/btnToggle"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_primary_btn"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="@string/btn_start"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp" />
+</LinearLayout>
