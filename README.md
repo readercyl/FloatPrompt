@@ -48,7 +48,7 @@ bash scripts/build-apk.sh
 
 ## 发版（应用内升级依赖以下约定）
 
-1. 同时在 `AndroidManifest.xml` 与构建环境变量里升 `versionCode`（递增）与 `versionName`（语义化 `X.Y.Z`）。
+1. 改 `scripts/build-apk.sh` 顶部的 `VERSION_NAME`（语义化 `X.Y.Z`）与 `VERSION_CODE`（每次递增）；清单版本号由构建脚本注入，不写死在 Manifest。
 2. `bash scripts/build-apk.sh` 得到 `build/FloatPrompt-X.Y.Z.apk`，签名密钥必须与旧版一致（`~/.android/floatprompt.keystore`）。
 3. 推送代码并打标签 `vX.Y.Z`，在 GitHub 创建同名 Release，上传 `FloatPrompt-X.Y.Z.apk` 为资产，正文写用户版更新说明（≤100 字）。
 4. 应用通过 `https://api.github.com/repos/readercyl/FloatPrompt/releases/latest` 取最新 tag 与第一个 `.apk` 资产；下载后校验包名、签名与 `versionCode` 均通过才允许调起安装器。
