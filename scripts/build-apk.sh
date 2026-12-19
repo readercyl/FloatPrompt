@@ -4,8 +4,8 @@
 #       Android SDK（ANDROID_SDK_ROOT 或 ~/Library/Android/sdk，含 build-tools;34.0.0 与 platforms;android-34）。
 set -euo pipefail
 
-VERSION_NAME="${VERSION_NAME:-0.1.0}"
-VERSION_CODE="${VERSION_CODE:-1}"
+VERSION_NAME="${VERSION_NAME:-0.2.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK="${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}"
