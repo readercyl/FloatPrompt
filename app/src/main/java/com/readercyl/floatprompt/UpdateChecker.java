@@ -238,15 +238,17 @@ public final class UpdateChecker {
     private static String verifyApk(Context c, File apk) {
         PackageManager pm = c.getPackageManager();
         try {
-            PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(),
-                    PackageManager.GET_SIGNATURES);
+            int flag = Build.VERSION.SDK_INT >= 28
+                    ? PackageManager.GET_SIGNING_CERTIFICATES
+                    : PackageManager.GET_SIGNATURES;
+            PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flag);
             if (archive == null || !c.getPackageName().equals(archive.packageName)) {
                 return "安装包无效";
             }
             if (archive.versionCode <= currentVersionCode(c)) {
                 return "安装包版本不高于当前版本";
             }
-            PackageInfo self = pm.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNATURES);
+            PackageInfo self = pm.getPackageInfo(c.getPackageName(), flag);
             byte[] a = firstSigner(archive);
             byte[] b = firstSigner(self);
             if (a == null || b == null || !Arrays.equals(a, b)) {
@@ -264,8 +266,9 @@ public final class UpdateChecker {
         Signature[] sigs = null;
         if (Build.VERSION.SDK_INT >= 28) {
             SigningInfo si = pi.signingInfo;
-            if (si != null) sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
-        } else {
+            if (si != null) sigs = si.getApkContentsSigners();
+        }
+        if ((sigs == null || sigs.length == 0)) {
             sigs = pi.signatures;
         }
         if (sigs == null || sigs.length == 0) return null;
