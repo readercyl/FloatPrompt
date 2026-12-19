@@ -4,7 +4,7 @@
 
 - 平台：Android 8.0+（API 26），targetSdk 34
 - 包名：`com.readercyl.floatprompt`，应用名「悬浮提词」
-- 当前版本：**1.0.0**
+- 当前版本：**0.1.0**
 - 技术栈：原生 Java + 系统框架 API，零第三方依赖，单 APK 约 33 KB
 
 ## 功能
@@ -18,7 +18,7 @@
 
 ## 安装
 
-首次安装需要允许未知来源应用（或 `adb install build/FloatPrompt-1.0.0.apk`）。第一次点「开始悬浮提词」会跳到系统「显示在其他应用上层」开关，打开后返回即自动开启悬浮窗并退到后台，接着打开系统相机录视频即可。
+首次安装需要允许未知来源应用（或 `adb install build/FloatPrompt-0.1.0.apk`）。第一次点「开始悬浮提词」会跳到系统「显示在其他应用上层」开关，打开后返回即自动开启悬浮窗并退到后台，接着打开系统相机录视频即可。
 
 ## 代码结构
 
@@ -38,7 +38,7 @@ PRODUCT.md                           产品定义与范围
 
 ```bash
 bash scripts/build-apk.sh
-# 产物：build/FloatPrompt-1.0.0.apk
+# 产物：build/FloatPrompt-0.1.0.apk
 ```
 
 依赖 JDK 17（`JAVA_HOME` 或 `~/Library/Android/jdk/*/Contents/Home`）与 Android SDK（`~/Library/Android/sdk`，含 `build-tools;34.0.0`、`platforms;android-34`）。签名密钥固定在本机 `~/.android/floatprompt.keystore`，不入库。
