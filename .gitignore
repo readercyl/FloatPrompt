@@ -1,0 +1,11 @@
+# 构建产物与中间文件
+build/
+*.apk
+*.idsig
+.gradle/
+local.properties
+
+# IDE / 系统
+.idea/
+*.iml
+.DS_Store

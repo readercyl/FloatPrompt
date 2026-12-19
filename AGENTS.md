@@ -1,0 +1,11 @@
+# FloatPrompt · 代码仓库规则
+
+- 纯 Android 原生应用：Java + 系统框架 API，不引第三方库、AndroidX 或 Gradle。构建一律用 `bash scripts/build-apk.sh`，产物 `build/FloatPrompt-<版本>.apk`（`build/` 不入库）。
+- 本机构建依赖：JDK 17（`JAVA_HOME`，或放在 `~/Library/Android/jdk/<版本>/Contents/Home`）；Android SDK 在 `~/Library/Android/sdk`（`build-tools;34.0.0`、`platforms;android-34`）；`adb` 在 SDK 的 `platform-tools/`。本机不依赖 Xcode。
+- 签名密钥在 `~/.android/floatprompt.keystore`（别名 `floatprompt`，storepass/keypass 均为 `android`），不入库、不更换：换密钥会让已安装用户无法覆盖升级。脚本首次运行会自动生成。
+- 升版本改 `app/src/main/AndroidManifest.xml` 的 `versionCode`/`versionName`，构建时用同名 `VERSION_NAME`、`VERSION_CODE` 环境变量，保持 APK 文件名、清单、标签一致。
+- 悬浮窗硬约束：`TYPE_APPLICATION_OVERLAY` + `FLAG_NOT_FOCUSABLE`（不抢焦点、不弹键盘）；窗口只占屏幕上部、底部给原生相机录制按钮留空间；服务必须是 `specialUse` 前台服务并带常驻通知。
+- 参数唯一真源是 `SharedPreferences`（`Prefs.java`）：Activity 与 `PrompterService` 都通过监听实时双向同步，不得各存一份。滚动由 `Choreographer` 按帧驱动，速度单位 dp/秒，字号 sp，背景不透明度与窗高为百分比。
+- 最低支持 Android 8.0（API 26），targetSdk 34。改动涉及权限、前台服务类型或窗口标志时，同步核对 `AndroidManifest.xml` 与 `PrompterService.startInForeground()`。
+- 涉及 `miniprogram`/桌面平台规范不适用；真机行为（悬浮窗在相机上方、旋转、录制）只能在安卓设备或模拟器上验证，未验证的改动不得写成“已验证”。
+- 小修小改按根宪法自行合并；涉及权限模型、窗口行为、数据结构或正式发布需青城确认。

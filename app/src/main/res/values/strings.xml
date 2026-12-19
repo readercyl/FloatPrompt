@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">悬浮提词</string>
+    <string name="btn_start">开始悬浮提词</string>
+    <string name="btn_stop">关闭悬浮提词</string>
+</resources>
